@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wizard/0auth/models/score.dart';
-import 'package:wizard/shared/theme.dart' as Theme;
 
 class ScoreList extends StatefulWidget {
 

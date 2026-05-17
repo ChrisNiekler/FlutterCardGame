@@ -1,11 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:wizard/ui/trump_MidTable.dart';
 import 'package:wizard/ui/playerTemplateGUI.dart';
 import 'package:wizard/ui/player_BottomTable.dart';
 import 'package:wizard/ui/player_TopTable.dart';
-import 'package:wizard/logic/artificial_intelligence/ai.dart';
 import 'package:wizard/logic/deck.dart';
 
 class Gamepage extends StatelessWidget {

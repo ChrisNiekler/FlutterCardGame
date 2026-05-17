@@ -55,11 +55,8 @@ class GameCard {
   String toString() {
     /*this will return a string that is equal to the images, wizards will return
     i.e. 14spades, jesters will return i.e. 0hearts*/
-    if (passiveType == null) {
-      return ('$value' + CardTypeHelper.getValue(cardType) + 's').toLowerCase();
-    } else
-      return ('$value' + CardTypeHelper.getValue(passiveType) + 's')
-          .toLowerCase();
+    return ('$value' + CardTypeHelper.getValue(passiveType) + 's')
+        .toLowerCase();
   }
 
   Widget playerCardsWidget() {

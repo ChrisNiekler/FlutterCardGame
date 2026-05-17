@@ -46,28 +46,20 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
         if (_isLoginForm) {
           userId = await widget.auth.signIn(_email, _password);
 
-          if(userId != null) {
-            print('Signed in: $userId');
-          } else {
-            _errorMessage = "Invalid Username or password";
-          }
-
+          print('Signed in: $userId');
+        
         } else {
           _newUser = await widget.auth.signUp(_email, _password);
           //widget.auth.sendEmailVerification();
           //_showVerifyEmailSentDialog();
-          if(_newUser != null) {
-            print('Signed up user: ' + _newUser.toString());
-          } else {
-            _errorMessage = "Email already exists or invalid password";
-          }
-
+          print('Signed up user: ' + _newUser.toString());
+        
         }
         setState(() {
           _isLoading = false;
         });
 
-        if (userId.length > 0 && userId != null && _isLoginForm) {
+        if (userId.length > 0 && _isLoginForm) {
           widget.loginCallback();
         }
       } catch (e) {
@@ -146,7 +138,7 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
   }
 
   Widget showErrorMessage() { // to display error messages to user
-    if (_errorMessage.length > 0 && _errorMessage != null) {
+    if (_errorMessage.length > 0) {
       return new Text(
         _errorMessage,
         style: TextStyle(

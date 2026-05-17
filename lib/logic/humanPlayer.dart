@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:wizard/logic/gamecard.dart' as logic;
 import 'package:wizard/logic/player.dart';
 import 'cardType.dart';
-import 'dart:io';
 import 'package:flutter/material.dart';
 
 class HumanPlayer extends Player {
@@ -34,14 +33,8 @@ class HumanPlayer extends Player {
 
     print('Please pick the trump');
     do {
-      if (testValue == null) {
-        print('Enter "club" (♣), "diamond" (♦), "heart" (♥) or "spade" (♠)' +
-            ('\nto do so.'));
-        input = stdin.readLineSync();
-      } else {
-        input = testValue;
-      }
-      input = input.toLowerCase();
+      input = testValue;
+          input = input.toLowerCase();
     } while ((!types.contains(input)) && testValue == null);
     print('$name picked $input');
 
@@ -67,13 +60,8 @@ class HumanPlayer extends Player {
     int check;
     this.printHandCardsToConsole();
     do {
-      if (testValue != null) {
-        inputString = testValue;
-      } else {
-        print('Put your bet:');
-        inputString = stdin.readLineSync();
-      }
-      if (true) {
+      inputString = testValue;
+          if (true) {
         this.bet = int.parse(inputString);
         check = bet + betsNumber;
         if (this.lastPlayer && round == check) {

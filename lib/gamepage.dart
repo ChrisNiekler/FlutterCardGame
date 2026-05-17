@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:wizard/0auth/services/database.dart';
 import 'package:wizard/application/gui/enemyCardsWidgets.dart';
 import 'package:wizard/application/gui/cardsOnTable.dart';

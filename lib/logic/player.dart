@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:wizard/logic/gamecard.dart';
 import 'package:wizard/logic/cardType.dart';
 import 'package:wizard/logic/deck.dart';

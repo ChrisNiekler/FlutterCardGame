@@ -44,9 +44,7 @@ class _MidPartState extends State<MidPart> {
                       style: TextStyle(color: Colors.white, fontSize: 22.0),
                     ),
                     //cardID == null ? Container() : CreateCardImage('$cardID'),
-                    cardID == null
-                        ? Container()
-                        : Container(
+                    Container(
                             width: 40.0,
                             height: 80.0,
                             child: Image.asset("images/cards/$cardID.png"),
@@ -55,10 +53,10 @@ class _MidPartState extends State<MidPart> {
                 ),
               );
             },
-            onWillAccept: (data) {
+            onWillAcceptWithDetails: (data) {
               return true;
             },
-            onAccept: (data) {
+            onAcceptWithDetails: (data) {
               setState(() {
                 cardID = data;
               });

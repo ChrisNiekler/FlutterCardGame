@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:wizard/0auth/models/score.dart';
 import 'package:wizard/0auth/pages/root_page.dart';
 import 'package:wizard/0auth/services/authentication.dart';

@@ -27,50 +27,48 @@ class Ki extends Player {
         counterDiamond = 0,
         counterJes = 0;
 
-    if (handCards.length != null) {
-      for (int i = 0; i < handCards.length; i++) {
-        if (handCards[i].cardType == CardType.JESTER)
-          counterJes++;
-        else if (handCards[i].cardType == CardType.WIZARD)
-          counterWiz++;
-        else if (handCards[i].cardType == CardType.HEART)
-          counterHeart++;
-        else if (handCards[i].cardType == CardType.CLUB)
-          counterClub++;
-        else if (handCards[i].cardType == CardType.DIAMOND)
-          counterDiamond++;
-        else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
-      }
-      if (counterHeart > counterClub &&
-          counterHeart > counterSpade &&
-          counterHeart > counterDiamond) {
-        trumpType = CardType.HEART;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterClub > counterSpade && counterClub > counterDiamond) {
-        trumpType = CardType.CLUB;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterSpade > counterDiamond) {
-        trumpType = CardType.SPADE;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterDiamond != 0) {
-        trumpType = CardType.DIAMOND;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterWiz != 0 || counterJes != 0) {
-        trumpType = CardType.values[Random().nextInt(4)];
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      }
+    for (int i = 0; i < handCards.length; i++) {
+      if (handCards[i].cardType == CardType.JESTER)
+        counterJes++;
+      else if (handCards[i].cardType == CardType.WIZARD)
+        counterWiz++;
+      else if (handCards[i].cardType == CardType.HEART)
+        counterHeart++;
+      else if (handCards[i].cardType == CardType.CLUB)
+        counterClub++;
+      else if (handCards[i].cardType == CardType.DIAMOND)
+        counterDiamond++;
+      else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
     }
-    print('$name picked $type');
+    if (counterHeart > counterClub &&
+        counterHeart > counterSpade &&
+        counterHeart > counterDiamond) {
+      trumpType = CardType.HEART;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterClub > counterSpade && counterClub > counterDiamond) {
+      trumpType = CardType.CLUB;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterSpade > counterDiamond) {
+      trumpType = CardType.SPADE;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterDiamond != 0) {
+      trumpType = CardType.DIAMOND;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterWiz != 0 || counterJes != 0) {
+      trumpType = CardType.values[Random().nextInt(4)];
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    }
+      print('$name picked $type');
     return trumpType;
   }
 
@@ -89,20 +87,7 @@ class Ki extends Player {
       List<GameCard> alreadyPlayedCards,
       List<GameCard> playedCards,
       GameCard highestCard}) {
-    if (trump == null) {
-      GameCard temp = _findBestCard(trump);
-      // The next line only needed for the console game.
-//      handCards.remove(temp);
-      return temp;
-    } else if (foe == null) {
-      GameCard temp = findBestCardWithoutFoe(
-          trump, roundNumber, playerNumber, alreadyPlayedCards);
-      // The next line only needed for the console game.
-//      handCards.remove(temp);
-      return temp;
-    } else {
-      return _playCardAI(foe, trump, highestCard);
-    }
+  return _playCardAI(foe, trump, highestCard);
   }
 
   /*

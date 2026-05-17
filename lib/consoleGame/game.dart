@@ -93,8 +93,5 @@ int _whoStarts(int players) {
 }
 
 bool _isNumeric(String str) {
-  if (str == null) {
-    return false;
-  }
   return int.tryParse(str) != null;
 }

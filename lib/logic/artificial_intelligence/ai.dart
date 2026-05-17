@@ -65,17 +65,7 @@ class Ai extends Player {
       List<logic.GameCard> alreadyPlayedCards,
       List<logic.GameCard> playedCards,
       logic.GameCard highestCard}) {
-    if (trump == null) {
-      logic.GameCard temp = findCard();
-//      handCards.remove(temp);
-      return temp;
-    } else if (foe == null) {
-      pick = Random().nextInt(playableHandCards.length);
-      return handCards[pick];
-//      return handCards.removeAt(pick);
-    } else {
-      return playCardAI(foe, trump);
-    }
+  return playCardAI(foe, trump);
   }
 
   /*

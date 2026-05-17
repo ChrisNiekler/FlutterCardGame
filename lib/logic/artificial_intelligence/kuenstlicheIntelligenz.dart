@@ -37,50 +37,48 @@ class KuenstlicheIntelligenz extends Player {
         counterDiamond = 0,
         counterJes = 0;
 
-    if (handCards.length != null) {
-      for (int i = 0; i < handCards.length; i++) {
-        if (handCards[i].cardType == CardType.JESTER)
-          counterJes++;
-        else if (handCards[i].cardType == CardType.WIZARD)
-          counterWiz++;
-        else if (handCards[i].cardType == CardType.HEART)
-          counterHeart++;
-        else if (handCards[i].cardType == CardType.CLUB)
-          counterClub++;
-        else if (handCards[i].cardType == CardType.DIAMOND)
-          counterDiamond++;
-        else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
-      }
-      if (counterHeart > counterClub &&
-          counterHeart > counterSpade &&
-          counterHeart > counterDiamond) {
-        trumpType = CardType.HEART;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterClub > counterSpade && counterClub > counterDiamond) {
-        trumpType = CardType.CLUB;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterSpade > counterDiamond) {
-        trumpType = CardType.SPADE;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterDiamond != 0) {
-        trumpType = CardType.DIAMOND;
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      } else if (counterWiz != 0 || counterJes != 0) {
-        trumpType = CardType.values[Random().nextInt(4)];
-        type = trumpType
-            .toString()
-            .substring(trumpType.toString().indexOf('.') + 1);
-      }
+    for (int i = 0; i < handCards.length; i++) {
+      if (handCards[i].cardType == CardType.JESTER)
+        counterJes++;
+      else if (handCards[i].cardType == CardType.WIZARD)
+        counterWiz++;
+      else if (handCards[i].cardType == CardType.HEART)
+        counterHeart++;
+      else if (handCards[i].cardType == CardType.CLUB)
+        counterClub++;
+      else if (handCards[i].cardType == CardType.DIAMOND)
+        counterDiamond++;
+      else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
     }
-    print('$name picked $type');
+    if (counterHeart > counterClub &&
+        counterHeart > counterSpade &&
+        counterHeart > counterDiamond) {
+      trumpType = CardType.HEART;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterClub > counterSpade && counterClub > counterDiamond) {
+      trumpType = CardType.CLUB;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterSpade > counterDiamond) {
+      trumpType = CardType.SPADE;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterDiamond != 0) {
+      trumpType = CardType.DIAMOND;
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    } else if (counterWiz != 0 || counterJes != 0) {
+      trumpType = CardType.values[Random().nextInt(4)];
+      type = trumpType
+          .toString()
+          .substring(trumpType.toString().indexOf('.') + 1);
+    }
+      print('$name picked $type');
     return trumpType;
   }
 
@@ -98,22 +96,8 @@ class KuenstlicheIntelligenz extends Player {
       List<GameCard> playedCards,
       GameCard highestCard}) {
     //1. here it is chosen between all handcards
-    if (trump == null) {
-      //todo improve (when there is no trump)
-      GameCard temp = findBestCard(trump);
-      // The next line only needed for the console game.
-//      handCards.remove(temp);
-      return temp;
-    } else if (foe == null) {
-      GameCard temp = findBestCardWithoutFoe(
-          trump, roundNumber, playerNumber, alreadyPlayedCards);
-      // The next line only needed for the console game.
-//      handCards.remove(temp);
-      return temp;
-    } else {
-      return _playCardAI(foe, trump, roundNumber, playerNumber,
-          alreadyPlayedCards, playedCards, highestCard);
-    }
+  return _playCardAI(foe, trump, roundNumber, playerNumber,
+      alreadyPlayedCards, playedCards, highestCard);
   }
 
   /*
@@ -243,26 +227,22 @@ class KuenstlicheIntelligenz extends Player {
     for (int i = 0; i < handCards.length; i++) {
       if (handCards[i].cardType == CardType.WIZARD) {
         numberOfPossibleBetterCards = 0;
-      } else if (trump == null) {
-        if (handCards[i].value < 11 && !firstPlayer ||
-            handCards[i].value < 8 && firstPlayer) betterCards++;
-        numberOfPossibleBetterCards = wizardNumber + betterCards;
       } else if (handCards[i].cardType == trump) {
-        for (int x = 0; x < aiGameDeck.size(); x++) {
-          if (handCards[i].cardType == aiGameDeck.aiShowCard(x).cardType &&
-              handCards[i].value < aiGameDeck.aiShowCard(x).value)
-            betterTrumpNumber++;
-        }
-        numberOfPossibleBetterCards = wizardNumber + betterTrumpNumber;
-      } else if (handCards[i].cardType != trump) {
-        for (int x = 0; x < aiGameDeck.size(); x++) {
-          if (handCards[i].cardType == aiGameDeck.aiShowCard(x).cardType &&
-              handCards[i].value < aiGameDeck.aiShowCard(x).value)
-            betterCardsOfSameType++;
-        }
-        numberOfPossibleBetterCards =
-            trumpNumber + wizardNumber + betterCardsOfSameType;
+      for (int x = 0; x < aiGameDeck.size(); x++) {
+        if (handCards[i].cardType == aiGameDeck.aiShowCard(x).cardType &&
+            handCards[i].value < aiGameDeck.aiShowCard(x).value)
+          betterTrumpNumber++;
       }
+      numberOfPossibleBetterCards = wizardNumber + betterTrumpNumber;
+    } else if (handCards[i].cardType != trump) {
+      for (int x = 0; x < aiGameDeck.size(); x++) {
+        if (handCards[i].cardType == aiGameDeck.aiShowCard(x).cardType &&
+            handCards[i].value < aiGameDeck.aiShowCard(x).value)
+          betterCardsOfSameType++;
+      }
+      numberOfPossibleBetterCards =
+          trumpNumber + wizardNumber + betterCardsOfSameType;
+    }
       gesamtAnzahl = aiGameDeck.size();
       check = numberOfPossibleBetterCards / gesamtAnzahl;
       if (check <= 0.19) x++;
@@ -326,25 +306,20 @@ class KuenstlicheIntelligenz extends Player {
               playableHandCards[i].value < aiGameDeck.aiShowCard(x).value)
             betterCardsOfSameType++;
         }
-        if (foe == null) {
+        for (int x = 0; x < aiGameDeck.size(); x++) {
+          if (foe.cardType == aiGameDeck.aiShowCard(x).cardType)
+            betterCardsOfOtherType++;
+        }
+        if (foe.cardType == playableHandCards[i].cardType) {
           numberOfPossibleBetterCards =
               trumpNumber + wizardNumber + betterCardsOfSameType;
         } else {
-          for (int x = 0; x < aiGameDeck.size(); x++) {
-            if (foe.cardType == aiGameDeck.aiShowCard(x).cardType)
-              betterCardsOfOtherType++;
-          }
-          if (foe.cardType == playableHandCards[i].cardType) {
-            numberOfPossibleBetterCards =
-                trumpNumber + wizardNumber + betterCardsOfSameType;
-          } else {
-            numberOfPossibleBetterCards = trumpNumber +
-                wizardNumber +
-                betterCardsOfSameType +
-                betterCardsOfOtherType;
-          }
+          numberOfPossibleBetterCards = trumpNumber +
+              wizardNumber +
+              betterCardsOfSameType +
+              betterCardsOfOtherType;
         }
-      }
+            }
       check = numberOfPossibleBetterCards / gesamtAnzahl;
       if (check <= 0.15 && !enemyWizard) tryWinning = true;
     }
@@ -358,25 +333,19 @@ class KuenstlicheIntelligenz extends Player {
   Deck _removeCardsFromAiDeck(Deck aiGameDeck,
       List<GameCard> alreadyPlayedCards, List<GameCard> playedCards) {
     for (int x = 0; x < aiGameDeck.size(); x++) {
-      if (alreadyPlayedCards != null) {
-        for (int y = 0; y < alreadyPlayedCards.length; y++) {
-          if (alreadyPlayedCards[y] == aiGameDeck.aiShowCard(x))
-            aiGameDeck.aiRemoveCard(x);
-        }
+      for (int y = 0; y < alreadyPlayedCards.length; y++) {
+        if (alreadyPlayedCards[y] == aiGameDeck.aiShowCard(x))
+          aiGameDeck.aiRemoveCard(x);
       }
-      if (playedCards != null) {
-        for (int y = 0; y < playedCards.length; y++) {
-          if (playedCards[y] == aiGameDeck.aiShowCard(x))
-            aiGameDeck.aiRemoveCard(x);
-        }
+          for (int y = 0; y < playedCards.length; y++) {
+        if (playedCards[y] == aiGameDeck.aiShowCard(x))
+          aiGameDeck.aiRemoveCard(x);
       }
-      if (handCards != null) {
-        for (int y = 0; y < handCards.length; y++) {
-          if (handCards[y] == aiGameDeck.aiShowCard(x))
-            aiGameDeck.aiRemoveCard(x);
-        }
+      for (int y = 0; y < handCards.length; y++) {
+        if (handCards[y] == aiGameDeck.aiShowCard(x))
+          aiGameDeck.aiRemoveCard(x);
       }
-    }
+        }
     return aiGameDeck;
   }
 
