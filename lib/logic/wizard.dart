@@ -1,377 +1,338 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:wizard/application/backend/playersUI.dart';
 import 'package:wizard/logic/gamecard.dart';
 import 'package:wizard/logic/player.dart';
 import 'package:wizard/logic/deck.dart';
 import 'package:wizard/logic/cardType.dart';
 import 'package:wizard/logic/wizardTrick.dart';
-import 'dart:math';
 
 const List<int> numberRounds = [0, 0, 0, 20, 15, 12, 10];
 
+// the human player always sits on seat 0
+const int human = 0;
+
+enum GamePhase {
+  // a wizard was turned up and the dealer has to choose the trump
+  choosingTrump,
+  bidding,
+  playing,
+  // all cards of a trick are on the table, the winner is shown
+  trickDone,
+  roundDone,
+  gameOver,
+}
+
 /*
-  This is the logic of the game,
-  here is where everything of the backend happens
+  This is the logic of the game, here is where everything of the backend
+  happens. The game is a state machine: the computer players take their turns
+  on their own (with a short delay so the user can follow), and whenever it is
+  the user's turn the game waits for one of the public methods (chooseTrump,
+  placeBet, playCard, nextRound) to be called.
+  Listeners are notified after every change.
  */
-class Wizard {
-  // VARIABLES
-  // cards
-  GameCard? trumpCard;
-  Deck _deck = Deck();
-  CardType? trumpType;
-  CardType? toServe;
-  List<GameCard> playedCards = [];
-  List<GameCard> alreadyPlayedCards = [];
-  GameCard? usersChoosenCard;
-  GameCard? aiTookThisCard;
-  int? indexOfTakenCard;
-  GameCard? foe;
-  GameCard? highestCard;
-
-  // players
-  late int trickStarter;
-  late int roundStarter;
-  late int lastPlayer;
-  late int currentPlayer;
-  bool? firstPlayer;
-  bool trickNotOver = true;
-
-  // round information
-  late List<Player> players;
-  late List<GameCard?> tableCards;
-  int? playersBet;
-  bool wizardIsPlayed = false;
-  int roundNumber = 1;
-  late int lastRound;
+class Wizard extends ChangeNotifier {
   final int playerAmount;
-  bool roundEnd = false;
-  int betsNumber = 0;
-  int difficulty;
+  final int difficulty;
+  late final List<Player> players;
+  late final int lastRound;
 
-  // CONSTRUCTOR
-  Wizard({required this.playerAmount, required this.difficulty}) {
+  // pauses so the user can follow what the computer players do
+  final Duration aiDelay;
+  final Duration trickDelay;
+
+  GamePhase phase = GamePhase.bidding;
+  int roundNumber = 0;
+  late int dealer;
+  // whose turn it is while bidding or playing
+  late int currentPlayer;
+
+  Deck _deck = Deck();
+  GameCard? trumpCard;
+  CardType? trumpType;
+
+  // the cards of the current trick, in the order they were played
+  List<GameCard> trickCards = [];
+  List<int> trickSeats = [];
+  // the card every seat has played into the current trick
+  late List<GameCard?> tableCards;
+  // seat of the winner of the last completed trick
+  int? trickWinner;
+  // cards of the completed tricks in this round (the KI uses them)
+  List<GameCard> alreadyPlayedCards = [];
+
+  bool _disposed = false;
+
+  Wizard(
+      {required this.playerAmount,
+      required this.difficulty,
+      this.aiDelay = const Duration(milliseconds: 600),
+      this.trickDelay = const Duration(milliseconds: 1500)}) {
     players = createPlayers(playerAmount, difficulty);
+    players[human].name = 'You';
     lastRound = numberRounds[playerAmount];
-    lastPlayer = playerAmount - 1;
-//    roundStarter = _whoStarts(playerAmount);
-    roundStarter = 0;
-    tableCards = List<GameCard?>.filled(this.playerAmount, null);
-    trickStarter = roundStarter;
-//    currentPlayer = roundStarter;
-    currentPlayer = trickStarter;
+    // the last seat deals the first round, so the user starts the game
+    dealer = playerAmount - 1;
+    tableCards = List<GameCard?>.filled(playerAmount, null);
   }
 
-  /*
-  Returns the TrumpCard
-   */
-  GameCard? takeTrumpCard() {
-    if (_deck.isNotEmpty()) {
-      GameCard card = _deck.takeCard();
-      trumpCard = card;
-      trumpType = card.cardType;
+  Player get user => players[human];
+
+  int get firstBidder => (dealer + 1) % playerAmount;
+
+  bool get isUsersTurn =>
+      currentPlayer == human &&
+      (phase == GamePhase.bidding || phase == GamePhase.playing);
+
+  // the sum of all bets placed in this round so far
+  int get betsNumber {
+    int sum = 0;
+    for (Player player in players) {
+      if (player.betsList.length == roundNumber) sum += player.bet;
     }
-    return trumpCard;
+    return sum;
   }
 
-  /*
-  Distributes the card amongst the players
-   */
-  void cardDistribution() {
-    int lng = players.length;
-    for (int i = 0; i < roundNumber; i++) {
-      for (int j = 0; j < lng; j++) {
-        players[j].handCards.add(_deck.takeCard());
-      }
-    }
+  bool hasBet(int seat) => players[seat].betsList.length == roundNumber;
+
+  // the bets the user may announce right now
+  List<int> get usersAllowedBets =>
+      allowedBets(roundNumber, betsNumber, dealer == human);
+
+  // the cards of the user's hand which may be played right now
+  List<GameCard> get usersPlayableCards => isUsersTurn &&
+          phase == GamePhase.playing
+      ? playableCards(user.handCards, trickCards)
+      : [];
+
+  CardType? get usersSuitToFollow => suitToFollow(trickCards);
+
+  // total points of a player after the last finished round
+  int totalPoints(int seat) =>
+      players[seat].pointsList.isEmpty ? 0 : players[seat].pointsList.last;
+
+  // the seats with the most points
+  List<int> get leaders {
+    int best = players.map((p) => p.points).reduce(max);
+    return [
+      for (int i = 0; i < playerAmount; i++)
+        if (players[i].points == best) i
+    ];
   }
 
-  // the user plays a card
-  bool userPlayCard({required GameCard chosenCard}) {
-    playedCards.add(chosenCard);
-    afterFirstPlayer();
-    currentPlayer++;
-    return players[0].handCards.remove(chosenCard);
+  // PUBLIC ACTIONS ----------------------------------------------------------
+
+  Future<void> start() => _startRound();
+
+  Future<void> chooseTrump(CardType suit) async {
+    if (phase != GamePhase.choosingTrump || dealer != human) return;
+    trumpType = suit;
+    currentPlayer = firstBidder;
+    await _bidding();
   }
 
-  // after the first player played we need to determine what card
-  // has to be served
-  void afterFirstPlayer() {
-    determineToServe(toServe: toServe, playedCards: playedCards);
+  Future<void> placeBet(int bet) async {
+    if (!isUsersTurn || phase != GamePhase.bidding) return;
+    if (!usersAllowedBets.contains(bet)) return;
+    _setBet(human, bet);
+    currentPlayer = _next(currentPlayer);
+    await _bidding();
   }
 
-  // todo needs to be changed once the first player is not 0
-  GameCard getPlayerCard({required int playerID}) {
-    return playedCards[playerID];
+  Future<void> playCard(GameCard card) async {
+    if (!usersPlayableCards.contains(card)) return;
+    await _play(human, card);
   }
 
-  /*
-  TODO add some description
-   */
-  playersPlay() {
-    late Player trickWinner;
-    Player gamer;
-    int i;
-    do {
-      i = currentPlayer;
-      //for (int i = 1; i < playerAmount; i++) {
-      gamer = players[i];
-      /* The first player (human) is set to the trickWinner,
-      because no one else has played yet.
-      */
-      if (playedCards.length == 1) {
-        highestCard = playedCards[0];
-        trickWinner = players[0];
-        print('${trickWinner.name} is leading now');
-      }
-
-      foe = playedCards.last;
-      setAllowedToPlay(
-          player: players[i], wizardIsPlayed: wizardIsPlayed, toServe: toServe);
-      gamer.creatingPlayableHandCardsList();
-      print('It is the difficulty: $difficulty!');
-//      if (i == 1 || i == 4)
-      if (difficulty == 2) {
-        print('i am KuenstlicheIntelligenz');
-        aiTookThisCard = players[i].playCard(0,
-            trump: trumpType,
-            foe: foe,
-            roundNumber: roundNumber,
-            playerNumber: playerAmount,
-            alreadyPlayedCards: alreadyPlayedCards,
-            playedCards: playedCards,
-            highestCard: highestCard);
-        _playTheCardAiHelper(i);
-      }
-//      else if (i == 2 || i == 5)
-      else if (difficulty == 0) {
-        print('i am Ai');
-        aiTookThisCard = players[i].playCard(0, trump: trumpType, foe: foe);
-        _playTheCardAiHelper(i);
-      }
-//      else if (i == 3)
-      else if (difficulty == 1) {
-        print('i am Ki');
-        aiTookThisCard = players[i].playCard(0,
-            trump: trumpType,
-            foe: foe,
-            roundNumber: roundNumber,
-            playerNumber: playerAmount,
-            alreadyPlayedCards: alreadyPlayedCards,
-            highestCard: highestCard);
-        _playTheCardAiHelper(i);
-      }
-
-      // check if the card is higher then what is played yet
-      if (playedCards.length > 1) {
-        highestCard = playedCards.last.compare(highestCard!, trumpType);
-        if (highestCard == playedCards.last) {
-          trickWinner = gamer;
-          print('${gamer.name} is leading now');
-        }
-      }
-
-      _nextPlayer();
-    } while (trickNotOver);
-    trickNotOver = true;
-//    trickWinner = players[0];
-    print('${trickWinner.name} has won the trick!');
-    players[players.indexOf(trickWinner)].tricks++;
-
-    checkEndOfRound();
+  Future<void> nextRound() async {
+    if (phase != GamePhase.roundDone) return;
+    dealer = _next(dealer);
+    await _startRound();
   }
 
-  /*
-  TODO add some description
-   */
-  bool checkEndOfRound() {
-    if (players.last.handCards.length == 0) {
-      givePoints();
-      players.forEach((gamer) {
-        gamer.tricks = 0;
-        //This is needed if humanPlayer is not the starter.
-//        gamer.lastPlayer = false;
-//        gamer.firstPlayer = false;
-      });
-      betsNumber = 0;
-      if (roundNumber < lastRound) {
-        return true;
-      } else {
-        endOfGame();
-      }
-    }
-    return false;
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
-  /*
-  TODO add some description
-   */
-  void nextRound() {
-    print('nextRound() was called');
-    print('Round $roundNumber');
+  // GAME FLOW ---------------------------------------------------------------
+
+  Future<void> _startRound() async {
     roundNumber++;
-    playedCards = [];
-    print('new deck is created');
-    _deck = new Deck();
-//    _nextRoundStarter(); //this is only needed is humanPlayer is not always the starter
-    for (int i = 0; i < playerAmount; i++) {
-      players[i].handCards = [];
-      players[i].playableHandCards = [];
+    _deck = Deck();
+    trickCards = [];
+    trickSeats = [];
+    tableCards = List<GameCard?>.filled(playerAmount, null);
+    trickWinner = null;
+    alreadyPlayedCards = [];
+    for (Player player in players) {
+      player.handCards = [];
+      player.playableHandCards = [];
+      player.tricks = 0;
+      player.bet = 0;
+      player.firstPlayer = false;
+      player.lastPlayer = false;
     }
-    cardDistribution();
-    print('cards are distributed');
-  }
+    players[firstBidder].firstPlayer = true;
+    players[dealer].lastPlayer = true;
 
-  /*
-  TODO add some description
-   */
-  void nextTrick() {
-    print('nextTrick() was called');
-    playedCards = [];
-
-    for (int i = 0; i < playerAmount; i++) {
-      players[i].playableHandCards = [];
-    }
-
-    setAllowedToPlay(
-        player: players[trickStarter],
-        toServe: toServe,
-        wizardIsPlayed: wizardIsPlayed);
-  }
-
-  /*
-  TODO  implement if we actually need it
-  TODO add some description
-  This is done in gamepage with _nextTrick
-   */
-  void endOfGame() {}
-
-  /*
-  This method returns the next roundStarter, which is always the player
-  next to the last roundStarter. If the last player played (e.g. playerid=5 for
-  a five player game) then the roundStarter is set back to 0 (the first player).
-   */
-  void _nextRoundStarter() {
-    if (roundStarter + 1 < playerAmount) {
-      roundStarter++;
-    } else {
-      roundStarter = 0;
-    }
-  }
-
-  /*
-  TODO add some description
-   */
-  int _findIndexHelper(GameCard helperCard, List<GameCard> handCards) {
-    int amountOfHandcards = handCards.length;
-    for (int i = 0; i < amountOfHandcards; i++) {
-      if (helperCard == handCards.elementAt(i)) return i;
-    }
-    return -1;
-  }
-
-  /*
-  TODO add some description
-   */
-  void _playTheCardAiHelper(int i) {
-    int index = _findIndexHelper(aiTookThisCard!, players[i].handCards);
-    indexOfTakenCard = index;
-    playedCards.add(players[i].handCards.removeAt(index));
-  }
-
-  /*
-  TODO add some description
-   */
-  void determineLastPlayer() {
-    if (trickStarter == 0)
-      players.last.lastPlayer = true;
-    else
-      players[trickStarter - 1].lastPlayer = true;
-  }
-
-/*
-  TODO add some description
-   */
-  void determineFirstPlayer() {
-    for (int i = 0; i < players.length; i++) {
-      if (players[i].id == trickStarter) players[i].firstPlayer = true;
-    }
-  }
-
-/*
-  TODO add some description
-   */
-  void putInTheRightBetInList(int playerByIndex, int betNumber) {
-    players[playerByIndex].betsList.add(betNumber);
-  }
-
-/*
-  TODO add some description
-   */
-  int getBetFromList(int playerByIndex, int roundNumber) {
-    return players[playerByIndex].betsList[roundNumber - 1];
-  }
-
-  void putInTheRightPointsInList(int playerByIndex, int newPoints) {
-    int oldPoints;
-    int inputPoints;
-    if (roundNumber > 1) {
-      oldPoints = getPointsFromList(playerByIndex, roundNumber - 1);
-      inputPoints = oldPoints + newPoints;
-    } else {
-      inputPoints = newPoints;
-    }
-    players[playerByIndex].pointsList.add(inputPoints);
-  }
-
-  int getPointsFromList(int playerByIndex, int roundNumber) {
-    return players[playerByIndex].pointsList[roundNumber - 1];
-  }
-
-  void givePoints() {
-    int betPredicted;
-    int actualTricks;
-    int pointsForThisRound = 0;
-    for (int i = 0; i < playerAmount; i++) {
-      pointsForThisRound = 0;
-      betPredicted = getBetFromList(i, roundNumber);
-      actualTricks = players[i].tricks;
-      if (betPredicted == actualTricks) {
-        pointsForThisRound += 20; // for being right
-        pointsForThisRound += (10 * actualTricks); // 10 for each trick
-      } else {
-        // subtract 10 points times the distance between bet and tricks
-        pointsForThisRound -= 10 * (actualTricks - betPredicted).abs();
+    // deal, starting left of the dealer
+    for (int i = 0; i < roundNumber; i++) {
+      for (int j = 1; j <= playerAmount; j++) {
+        players[(dealer + j) % playerAmount].addCard(_deck);
       }
-      putInTheRightPointsInList(i, pointsForThisRound);
     }
-  }
 
-/*
-  This method changes the value of the currentPlayer until the currentPlayer is
-  the last player then it will change the value of trickNotOver to false;
-   */
-  void _nextPlayer() {
-    if (currentPlayer == lastPlayer) {
-      trickNotOver = false;
-      usersChoosenCard = null;
-    }
-    if (currentPlayer + 1 == playerAmount) {
-      currentPlayer = 0;
+    // turn up the trump card, in the last round there is none left
+    trumpCard = _deck.isNotEmpty() ? _deck.takeCard() : null;
+    GameCard? turnedUp = trumpCard;
+    if (turnedUp == null || isJester(turnedUp)) {
+      trumpType = null;
+    } else if (isWizard(turnedUp)) {
+      trumpType = null;
+      phase = GamePhase.choosingTrump;
+      currentPlayer = dealer;
+      _notify();
+      if (dealer == human) return; // wait for chooseTrump()
+      await _pause(aiDelay);
+      if (_disposed) return;
+      trumpType = players[dealer].pickTrumpCard() ??
+          CardType.values[Random().nextInt(4)];
     } else {
-      currentPlayer++;
+      trumpType = turnedUp.cardType;
+    }
+
+    currentPlayer = firstBidder;
+    await _bidding();
+  }
+
+  Future<void> _bidding() async {
+    phase = GamePhase.bidding;
+    while (!hasBet(currentPlayer)) {
+      _notify();
+      if (currentPlayer == human) return; // wait for placeBet()
+      await _pause(aiDelay);
+      if (_disposed) return;
+      Player ai = players[currentPlayer];
+      ai.putBet(roundNumber, betsNumber,
+          trump: trumpType,
+          alreadyPlayedCards: alreadyPlayedCards,
+          playedCards: trickCards,
+          playerNumber: playerAmount,
+          firstPlayer: ai.firstPlayer);
+      _setBet(currentPlayer, _validBet(currentPlayer, ai.bet));
+      currentPlayer = _next(currentPlayer);
+    }
+    // everyone has bet, the first bidder leads the first trick
+    phase = GamePhase.playing;
+    currentPlayer = firstBidder;
+    await _playing();
+  }
+
+  Future<void> _playing() async {
+    while (phase == GamePhase.playing) {
+      _notify();
+      if (currentPlayer == human) return; // wait for playCard()
+      await _pause(aiDelay);
+      if (_disposed) return;
+      await _play(currentPlayer, _aiChoosesCard(currentPlayer));
     }
   }
 
-/*
-  TODO add some description
-  TODO implement if needed
-   */
-  void startGame() {}
+  Future<void> _play(int seat, GameCard card) async {
+    Player player = players[seat];
+    player.handCards.remove(card);
+    trickCards.add(card);
+    trickSeats.add(seat);
+    tableCards[seat] = card;
 
-  /*
-  TODO add some description
-   */
-  int _whoStarts(int players) {
-    return Random().nextInt(players);
+    if (trickCards.length < playerAmount) {
+      currentPlayer = _next(seat);
+      await _playing();
+      return;
+    }
+
+    // the trick is complete
+    int winner = trickSeats[trickWinnerIndex(trickCards, trumpType)];
+    players[winner].tricks++;
+    trickWinner = winner;
+    phase = GamePhase.trickDone;
+    _notify();
+    await _pause(trickDelay);
+    if (_disposed) return;
+
+    alreadyPlayedCards.addAll(trickCards);
+    trickCards = [];
+    trickSeats = [];
+    tableCards = List<GameCard?>.filled(playerAmount, null);
+
+    if (user.handCards.isEmpty) {
+      _endRound();
+      return;
+    }
+    trickWinner = null;
+    phase = GamePhase.playing;
+    currentPlayer = winner; // the winner leads the next trick
+    await _playing();
+  }
+
+  void _endRound() {
+    for (Player player in players) {
+      player.tricksList.add(player.tricks);
+      player.points += roundPoints(player.bet, player.tricks);
+      player.pointsList.add(player.points);
+    }
+    phase = roundNumber == lastRound ? GamePhase.gameOver : GamePhase.roundDone;
+    _notify();
+  }
+
+  // HELPERS -----------------------------------------------------------------
+
+  int _next(int seat) => (seat + 1) % playerAmount;
+
+  void _setBet(int seat, int bet) {
+    players[seat].bet = bet;
+    players[seat].betsList.add(bet);
+  }
+
+  // makes sure a computer player's bet follows the rules
+  int _validBet(int seat, int bet) {
+    List<int> allowed =
+        allowedBets(roundNumber, betsNumber, seat == dealer);
+    if (allowed.contains(bet)) return bet;
+    // take the allowed bet closest to what the computer wanted
+    allowed.sort((a, b) => (a - bet).abs().compareTo((b - bet).abs()));
+    return allowed.first;
+  }
+
+  GameCard _aiChoosesCard(int seat) {
+    Player ai = players[seat];
+    List<GameCard> playable = playableCards(ai.handCards, trickCards);
+    for (GameCard card in ai.handCards) {
+      card.allowedToPlay = playable.contains(card);
+    }
+    ai.playableHandCards = playable;
+    GameCard? highest = trickCards.isEmpty
+        ? null
+        : trickCards[trickWinnerIndex(trickCards, trumpType)];
+    GameCard card = ai.playCard(0,
+        trump: trumpType,
+        foe: trickCards.isEmpty ? null : trickCards.last,
+        roundNumber: roundNumber,
+        playerNumber: playerAmount,
+        alreadyPlayedCards: alreadyPlayedCards,
+        playedCards: trickCards,
+        highestCard: highest);
+    // never let a computer player break the rules
+    return playable.contains(card) ? card : playable.first;
+  }
+
+  Future<void> _pause(Duration duration) =>
+      duration == Duration.zero ? Future.value() : Future.delayed(duration);
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 }

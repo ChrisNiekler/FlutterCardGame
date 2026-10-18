@@ -179,6 +179,8 @@ class Ki extends Player {
               playableHandCards[i].cardType != CardType.WIZARD ||
           trump != playableHandCards[i].cardType &&
               worstCard.value > playableHandCards[i].value ||
+          worstCard.cardType == playableHandCards[i].cardType &&
+              worstCard.value > playableHandCards[i].value ||
           playableHandCards[i].cardType == CardType.JESTER)
         worstCard = playableHandCards[i];
     }

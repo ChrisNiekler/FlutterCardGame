@@ -73,8 +73,9 @@ class HumanPlayer extends Player {
         print('Put your bet:');
         inputString = stdin.readLineSync() ?? '';
       }
-      if (true) {
-        this.bet = int.parse(inputString);
+      int? parsed = int.tryParse(inputString);
+      if (parsed != null) {
+        this.bet = parsed;
         check = bet + betsNumber;
         if (this.lastPlayer && round == check) {
           print(

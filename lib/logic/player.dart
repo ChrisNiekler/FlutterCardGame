@@ -11,6 +11,7 @@ abstract class Player {
   int bet = 0;
   List<int> betsList = [];
   List<int> pointsList = [];
+  List<int> tricksList = [];
   int tricks = 0;
   int points = 0;
   late bool ai;

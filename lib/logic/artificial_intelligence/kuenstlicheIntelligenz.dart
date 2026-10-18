@@ -195,6 +195,8 @@ class KuenstlicheIntelligenz extends Player {
               playableHandCards[i].cardType != CardType.WIZARD ||
           trump != playableHandCards[i].cardType &&
               worstCard.value > playableHandCards[i].value ||
+          worstCard.cardType == playableHandCards[i].cardType &&
+              worstCard.value > playableHandCards[i].value ||
           playableHandCards[i].cardType == CardType.JESTER)
         worstCard = playableHandCards[i];
     }
@@ -218,7 +220,6 @@ class KuenstlicheIntelligenz extends Player {
     int wizardNumber = 0;
     int betterTrumpNumber = 0;
     int betterCardsOfSameType = 0;
-    int betterCards = 0;
     int gesamtAnzahl = aiGameDeck.size();
 
     aiGameDeck =
@@ -244,9 +245,10 @@ class KuenstlicheIntelligenz extends Player {
       if (handCards[i].cardType == CardType.WIZARD) {
         numberOfPossibleBetterCards = 0;
       } else if (trump == null) {
-        if (handCards[i].value < 11 && firstPlayer != true ||
-            handCards[i].value < 8 && firstPlayer == true) betterCards++;
-        numberOfPossibleBetterCards = wizardNumber + betterCards;
+        // without trump only high cards are likely to win a trick
+        bool weak = handCards[i].value < 11 && firstPlayer != true ||
+            handCards[i].value < 8 && firstPlayer == true;
+        numberOfPossibleBetterCards = weak ? gesamtAnzahl : wizardNumber;
       } else if (handCards[i].cardType == trump) {
         for (int x = 0; x < aiGameDeck.size(); x++) {
           if (handCards[i].cardType == aiGameDeck.aiShowCard(x).cardType &&

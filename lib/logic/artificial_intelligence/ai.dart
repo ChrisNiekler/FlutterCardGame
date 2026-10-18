@@ -39,7 +39,7 @@ class Ai extends Player {
    */
   logic.GameCard playCardAI(logic.GameCard foe, CardType Trump) {
     int pick = Random().nextInt(playableHandCards.length);
-    return handCards[pick];
+    return playableHandCards[pick];
     // The next line only needed for the console game.
 //    return handCards.removeAt(pick);
   }
@@ -71,7 +71,7 @@ class Ai extends Player {
       return temp;
     } else if (foe == null) {
       pick = Random().nextInt(playableHandCards.length);
-      return handCards[pick];
+      return playableHandCards[pick];
 //      return handCards.removeAt(pick);
     } else {
       return playCardAI(foe, trump);

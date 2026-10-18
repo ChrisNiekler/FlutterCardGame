@@ -515,7 +515,31 @@ void main() {
       group('PlayCardAI:', () {
         //todo maybe no tests because it is private an only through the methodes of a higher level
       }); //end PlayCardAi //worthless because its private
-      group('PutBet:', () {}); //end PutBet
+      group('PutBet:', () {
+        // without trump, low cards should not be counted as won tricks
+        test('no trump, low cards: bet 0', () {
+          KuenstlicheIntelligenz ai =
+              new KuenstlicheIntelligenz('kuenstlicheIntelligenz_dummy', 0);
+          ai.handCards = [
+            new GameCard(CardType.HEART, 3),
+            new GameCard(CardType.CLUB, 5),
+            new GameCard(CardType.SPADE, 7)
+          ];
+          ai.putBet(3, 0, firstPlayer: false, alreadyPlayedCards: []);
+          expect(ai.bet, 0);
+        });
+        test('no trump, wizards and high cards count', () {
+          KuenstlicheIntelligenz ai =
+              new KuenstlicheIntelligenz('kuenstlicheIntelligenz_dummy', 0);
+          ai.handCards = [
+            new GameCard(CardType.WIZARD, 14, passiveType: CardType.CLUB),
+            new GameCard(CardType.HEART, 13),
+            new GameCard(CardType.SPADE, 2)
+          ];
+          ai.putBet(3, 0, firstPlayer: false, alreadyPlayedCards: []);
+          expect(ai.bet, 2);
+        });
+      }); //end PutBet
       group('FindBestCard:', () {}); //end FindBestCard
       group('FindWorstCard:', () {}); //end FindWorstCard
       //todo kein plan ob private klassen testbar sind
