@@ -3,6 +3,6 @@ class User {
   final String uid;
   final String username;
 
-  User({ this.uid, this.username });
+  User({ required this.uid, required this.username });
 
 }

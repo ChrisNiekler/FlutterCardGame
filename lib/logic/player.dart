@@ -1,39 +1,40 @@
+import 'dart:math';
 import 'package:wizard/logic/gamecard.dart';
 import 'package:wizard/logic/cardType.dart';
 import 'package:wizard/logic/deck.dart';
 
 abstract class Player {
-  String name;
-  int id;
+  late String name;
+  late int id;
   List<GameCard> handCards = [];
   List<GameCard> playableHandCards = [];
-  int bet;
+  int bet = 0;
   List<int> betsList = [];
   List<int> pointsList = [];
   int tricks = 0;
   int points = 0;
-  bool ai;
+  late bool ai;
   bool lastPlayer = false;
   bool firstPlayer = false;
 
-  Future<GameCard> playCardFuture();
+  Future<GameCard?> playCardFuture();
 
   void putBet(int roundNumber, int betsNumber,
-      {CardType trump,
-      String testValue,
-      List<GameCard> alreadyPlayedCards,
-      List<GameCard> playedCards,
-      int playerNumber,
-      bool firstPlayer});
+      {CardType? trump,
+      String? testValue,
+      List<GameCard>? alreadyPlayedCards,
+      List<GameCard>? playedCards,
+      int? playerNumber,
+      bool? firstPlayer});
 
   GameCard playCard(int pick,
-      {CardType trump,
-      GameCard foe,
-      int roundNumber,
-      int playerNumber,
-      List<GameCard> alreadyPlayedCards,
-      List<GameCard> playedCards,
-      GameCard highestCard});
+      {CardType? trump,
+      GameCard? foe,
+      int? roundNumber,
+      int? playerNumber,
+      List<GameCard>? alreadyPlayedCards,
+      List<GameCard>? playedCards,
+      GameCard? highestCard});
 
   void addCard(Deck deck) {
     handCards.add(deck.takeCard());
@@ -67,7 +68,7 @@ abstract class Player {
   /* override this in  derivatives
       ask the player who deals to pick the card */
 
-  CardType pickTrumpCard({String testValue});
+  CardType? pickTrumpCard({String? testValue});
 
 //  {
 //    CardType trumpType;

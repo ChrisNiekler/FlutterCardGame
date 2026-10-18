@@ -133,8 +133,12 @@ class Round {
         // the human player will play a card
         temp = CardTypeHelper.getValue(trumpType);
 
-        print('The trump is $temp');
-              playedCards.add((gamer as HumanPlayer).humanPlayCard());
+        if (trumpType != null) {
+          print('The trump is $temp');
+        } else {
+          print('There is no trump in this round!');
+        }
+        playedCards.add((gamer as HumanPlayer).humanPlayCard());
       } else {
         // the ai will  play a card
         if (playedCards.length == 0) {
@@ -173,6 +177,28 @@ class Round {
         print('${trickWinner.name} is leading now');
       }
 
+      // determine the color that has to be served
+      // when a wizard is played as first card, everybody else can play
+      // anything they want, wizard is trump but doesn't have to be played
+
+      // what to serve
+      if (toServe == null) {
+        // todo put in method
+        toServe = playedCards[playedCards.length - 1].cardType;
+        temp = CardTypeHelper.getValue(toServe);
+
+        if (toServe == CardType.WIZARD) {
+          print('WIZARD was played, everybody else can play any card.');
+          toServe = CardType.WIZARD;
+        } else if (toServe == CardType.JESTER) {
+          print('JESTER was played as first card.');
+          print('The next card will determine the played color');
+          toServe = null;
+        } else {
+          print('$temp has to be served!');
+        }
+      }
+
       // reset all temp data
       print('');
 
@@ -207,20 +233,29 @@ class Round {
     int n = 0;
     // if the toServe Value is NULL there is no card played yet
     List<GameCard> hand = player.handCards;
-    // else every card in the hand will be compared if it is from type
-    // that is required
-    hand.forEach(
-      (crd) {
-        CardType type = crd.cardType;
-        if (type == toServe) {
+    if (toServe == null) {
+      hand.forEach(
+        (crd) {
           crd.allowedToPlay = true;
           n++;
-        } else if (type == CardType.WIZARD || type == CardType.JESTER) {
-          crd.allowedToPlay = true;
-        }
-      },
-    );
-      if (n == 0 || wizardIsPlayed) {
+        },
+      );
+    } else {
+      // else every card in the hand will be compared if it is from type
+      // that is required
+      hand.forEach(
+        (crd) {
+          CardType type = crd.cardType;
+          if (type == toServe) {
+            crd.allowedToPlay = true;
+            n++;
+          } else if (type == CardType.WIZARD || type == CardType.JESTER) {
+            crd.allowedToPlay = true;
+          }
+        },
+      );
+    }
+    if (n == 0 || wizardIsPlayed) {
       // if no card is from the required type
       // of if a wizard was played
       // any card can be played

@@ -1,10 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:wizard/0auth/models/user.dart';
 import 'package:wizard/0auth/services/authentication.dart';
 
 class LoginSignupPage extends StatefulWidget {
 
-  LoginSignupPage({this.auth, this.loginCallback});
+  LoginSignupPage({required this.auth, required this.loginCallback});
 
   final BaseAuth auth;
   final VoidCallback loginCallback;
@@ -16,17 +17,17 @@ class LoginSignupPage extends StatefulWidget {
 class _LoginSignupPageState extends State<LoginSignupPage> {
   final _formKey = new GlobalKey<FormState>(); // create a GlobalKey to keep our form state
 
-  String _email;
-  String _password;
-  String _errorMessage;
-  User _newUser;
+  String _email = "";
+  String _password = "";
+  String _errorMessage = "";
+  User? _newUser;
 
-  bool _isLoginForm;
-  bool _isLoading;
+  bool _isLoginForm = true;
+  bool _isLoading = false;
 
   // Check if form is valid before perform login or signup
   bool validateAndSave() {
-    final form = _formKey.currentState;
+    final form = _formKey.currentState!;
     if (form.validate()) {
       form.save();
       return true;
@@ -41,33 +42,43 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
     });
     if (validateAndSave()) {
       _isLoading = true;
-      String userId = "";
+      String? userId = "";
       try {
         if (_isLoginForm) {
           userId = await widget.auth.signIn(_email, _password);
 
-          print('Signed in: $userId');
-        
+          if(userId != null) {
+            print('Signed in: $userId');
+          } else {
+            _errorMessage = "Invalid Username or password";
+          }
+
         } else {
           _newUser = await widget.auth.signUp(_email, _password);
           //widget.auth.sendEmailVerification();
           //_showVerifyEmailSentDialog();
-          print('Signed up user: ' + _newUser.toString());
-        
+          if(_newUser != null) {
+            print('Signed up user: ' + _newUser.toString());
+          } else {
+            _errorMessage = "Email already exists or invalid password";
+          }
+
         }
         setState(() {
           _isLoading = false;
         });
 
-        if (userId.length > 0 && _isLoginForm) {
+        if (userId != null && userId.length > 0 && _isLoginForm) {
           widget.loginCallback();
         }
       } catch (e) {
         print('Error: $e');
         setState(() {
           _isLoading = false;
-          _errorMessage = e.message;
-          _formKey.currentState.reset();
+          _errorMessage = e is FirebaseAuthException
+              ? (e.message ?? e.code)
+              : e.toString();
+          _formKey.currentState?.reset();
         });
       }
     }
@@ -82,7 +93,7 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
   }
 
   void resetForm() {
-    _formKey.currentState.reset();
+    _formKey.currentState?.reset();
     _errorMessage = "";
   }
 
@@ -200,8 +211,8 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
               Icons.mail,
               color: Colors.grey,
             )),
-        validator: (value) => value.isEmpty ? 'Email can\'t be empty' : null,
-        onSaved: (value) => _email = value.trim(),
+        validator: (value) => value == null || value.isEmpty ? 'Email can\'t be empty' : null,
+        onSaved: (value) => _email = (value ?? '').trim(),
       ),
     );
   }
@@ -219,14 +230,14 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
               Icons.lock,
               color: Colors.grey,
             )),
-        validator: (value) => value.isEmpty ? 'Password can\'t be empty' : null,
-        onSaved: (value) => _password = value.trim(),
+        validator: (value) => value == null || value.isEmpty ? 'Password can\'t be empty' : null,
+        onSaved: (value) => _password = (value ?? '').trim(),
       ),
     );
   }
 
   Widget showSecondaryButton() { // button to toggle between login and signup.
-    return new FlatButton(
+    return new TextButton(
         child: new Text(
             _isLoginForm ? 'Create an account' : 'Have an account? Sign in',
             style: new TextStyle(fontSize: 18.0, fontWeight: FontWeight.w300)),
@@ -238,11 +249,13 @@ class _LoginSignupPageState extends State<LoginSignupPage> {
         padding: EdgeInsets.fromLTRB(0.0, 45.0, 0.0, 0.0),
         child: SizedBox(
           height: 40.0,
-          child: new RaisedButton(
-            elevation: 5.0,
-            shape: new RoundedRectangleBorder(
-                borderRadius: new BorderRadius.circular(30.0)),
-            color: Colors.blue,
+          child: new ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              elevation: 5.0,
+              shape: new RoundedRectangleBorder(
+                  borderRadius: new BorderRadius.circular(30.0)),
+              backgroundColor: Colors.blue,
+            ),
             child: new Text(_isLoginForm ? 'Login' : 'Create account',
                 style: new TextStyle(fontSize: 20.0, color: Colors.white)),
             onPressed: validateAndSubmit, // When the primary button press event is detected, we will trigger method _validateAndSubmit which validates our TextFormField inputs and perform login/signup.

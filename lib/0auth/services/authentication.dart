@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:wizard/0auth/models/user.dart';
+import 'package:wizard/0auth/models/user.dart' as model;
 
 import 'database.dart';
 
 abstract class BaseAuth {
 
-  Future<String> signIn(String email, String password);
+  Future<String?> signIn(String email, String password);
 
   Future signUp(String email, String password);
 
-  Future<FirebaseUser> getCurrentUser();
+  Future<User?> getCurrentUser();
 
   Future<void> sendEmailVerification();
 
@@ -23,9 +23,10 @@ class Auth implements BaseAuth {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
   // create user obj based on firebase user
-  User _userFromFirebaseUser(FirebaseUser user) {
-    String username = getUsername(user.email);
-    return user != null ? User(uid: user.uid, username: username) : null;
+  model.User? _userFromFirebaseUser(User? user) {
+    if (user == null) return null;
+    String username = getUsername(user.email!);
+    return model.User(uid: user.uid, username: username);
   }
 
   String getUsername(String email) {
@@ -34,14 +35,14 @@ class Auth implements BaseAuth {
   }
 
   // sign in with email and password
-  Future<String> signIn(String email, String password) async {
+  Future<String?> signIn(String email, String password) async {
     try {
 
-      AuthResult result = await _firebaseAuth.signInWithEmailAndPassword(
+      UserCredential result = await _firebaseAuth.signInWithEmailAndPassword(
           email: email, password: password);
-      FirebaseUser user = result.user;
+      User? user = result.user;
 
-      return user.uid;
+      return user?.uid;
 
     } catch (error) {
       print(error.toString());
@@ -51,14 +52,14 @@ class Auth implements BaseAuth {
   }
 
   // register with email and password
-  Future<User> signUp(String email, String password) async {
+  Future<model.User?> signUp(String email, String password) async {
     try {
-      AuthResult result = await _firebaseAuth.createUserWithEmailAndPassword(
+      UserCredential result = await _firebaseAuth.createUserWithEmailAndPassword(
           email: email, password: password);
 
-      FirebaseUser user = result.user;
+      User user = result.user!;
 
-      String username = getUsername(user.email);
+      String username = getUsername(user.email!);
 
       // create a new document for the user with the uid
       await DatabaseService(uid: user.uid).updateScoreData(username, 0);
@@ -71,9 +72,8 @@ class Auth implements BaseAuth {
 
   }
 
-  Future<FirebaseUser> getCurrentUser() async {
-    FirebaseUser user = await _firebaseAuth.currentUser();
-    return user;
+  Future<User?> getCurrentUser() async {
+    return _firebaseAuth.currentUser;
   }
 
   Future<void> signOut() async {
@@ -81,13 +81,11 @@ class Auth implements BaseAuth {
   }
 
   Future<void> sendEmailVerification() async {
-    FirebaseUser user = await _firebaseAuth.currentUser();
-    user.sendEmailVerification();
+    await _firebaseAuth.currentUser?.sendEmailVerification();
   }
 
   Future<bool> isEmailVerified() async {
-    FirebaseUser user = await _firebaseAuth.currentUser();
-    return user.isEmailVerified;
+    return _firebaseAuth.currentUser?.emailVerified ?? false;
   }
 
 }

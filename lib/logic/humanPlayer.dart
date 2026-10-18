@@ -2,39 +2,46 @@ import 'package:flutter/cupertino.dart';
 import 'package:wizard/logic/gamecard.dart' as logic;
 import 'package:wizard/logic/player.dart';
 import 'cardType.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 class HumanPlayer extends Player {
   @override
-  Future<logic.GameCard> playCardFuture() {
+  Future<logic.GameCard?> playCardFuture() async {
     // TODO: implement playCardFuture
     return null;
   }
 
   @override
   logic.GameCard playCard(int pick,
-      {CardType trump,
-      logic.GameCard foe,
-      int roundNumber,
-      int playerNumber,
-      List<logic.GameCard> alreadyPlayedCards,
-      List<logic.GameCard> playedCards,
-      logic.GameCard highestCard}) {
+      {CardType? trump,
+      logic.GameCard? foe,
+      int? roundNumber,
+      int? playerNumber,
+      List<logic.GameCard>? alreadyPlayedCards,
+      List<logic.GameCard>? playedCards,
+      logic.GameCard? highestCard}) {
     logic.GameCard temp = this.handCards[pick];
     handCards.removeAt(pick);
     return temp;
   }
 
   @override
-  CardType pickTrumpCard({String testValue}) {
+  CardType pickTrumpCard({String? testValue}) {
     this.printHandCardsToConsole();
     String input;
     List<String> types = ['club', 'diamond', 'heart', 'spade'];
 
     print('Please pick the trump');
     do {
-      input = testValue;
-          input = input.toLowerCase();
+      if (testValue == null) {
+        print('Enter "club" (♣), "diamond" (♦), "heart" (♥) or "spade" (♠)' +
+            ('\nto do so.'));
+        input = stdin.readLineSync() ?? '';
+      } else {
+        input = testValue;
+      }
+      input = input.toLowerCase();
     } while ((!types.contains(input)) && testValue == null);
     print('$name picked $input');
 
@@ -49,19 +56,24 @@ class HumanPlayer extends Player {
 
   @override
   void putBet(int round, int betsNumber,
-      {CardType trump,
-      String testValue,
-      List<logic.GameCard> alreadyPlayedCards,
-      List<logic.GameCard> playedCards,
-      int playerNumber,
-      bool firstPlayer}) {
+      {CardType? trump,
+      String? testValue,
+      List<logic.GameCard>? alreadyPlayedCards,
+      List<logic.GameCard>? playedCards,
+      int? playerNumber,
+      bool? firstPlayer}) {
     bool inputAllowed = false;
     String inputString = '';
     int check;
     this.printHandCardsToConsole();
     do {
-      inputString = testValue;
-          if (true) {
+      if (testValue != null) {
+        inputString = testValue;
+      } else {
+        print('Put your bet:');
+        inputString = stdin.readLineSync() ?? '';
+      }
+      if (true) {
         this.bet = int.parse(inputString);
         check = bet + betsNumber;
         if (this.lastPlayer && round == check) {
@@ -79,7 +91,7 @@ class HumanPlayer extends Player {
     print('$name bet he/she wins $bet tricks!');
   }
 
-  logic.GameCard humanPlayCard({@required logic.GameCard playedCard}) {
+  logic.GameCard humanPlayCard({required logic.GameCard playedCard}) {
     int index = handCards.indexOf(playedCard);
     logic.GameCard temp = handCards.elementAt(index);
     print('temp= $temp');

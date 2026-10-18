@@ -17,9 +17,9 @@ class Ki extends Player {
   This method picks the best trumpCard for the ai if there is no trumpCard yet.
    */
   @override
-  CardType pickTrumpCard({String testValue}) {
-    CardType trumpType;
-    String type;
+  CardType? pickTrumpCard({String? testValue}) {
+    CardType? trumpType;
+    String? type;
     int counterWiz = 0,
         counterHeart = 0,
         counterClub = 0,
@@ -27,48 +27,50 @@ class Ki extends Player {
         counterDiamond = 0,
         counterJes = 0;
 
-    for (int i = 0; i < handCards.length; i++) {
-      if (handCards[i].cardType == CardType.JESTER)
-        counterJes++;
-      else if (handCards[i].cardType == CardType.WIZARD)
-        counterWiz++;
-      else if (handCards[i].cardType == CardType.HEART)
-        counterHeart++;
-      else if (handCards[i].cardType == CardType.CLUB)
-        counterClub++;
-      else if (handCards[i].cardType == CardType.DIAMOND)
-        counterDiamond++;
-      else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
+    if (handCards.length != null) {
+      for (int i = 0; i < handCards.length; i++) {
+        if (handCards[i].cardType == CardType.JESTER)
+          counterJes++;
+        else if (handCards[i].cardType == CardType.WIZARD)
+          counterWiz++;
+        else if (handCards[i].cardType == CardType.HEART)
+          counterHeart++;
+        else if (handCards[i].cardType == CardType.CLUB)
+          counterClub++;
+        else if (handCards[i].cardType == CardType.DIAMOND)
+          counterDiamond++;
+        else if (handCards[i].cardType == CardType.SPADE) counterSpade++;
+      }
+      if (counterHeart > counterClub &&
+          counterHeart > counterSpade &&
+          counterHeart > counterDiamond) {
+        trumpType = CardType.HEART;
+        type = trumpType
+            .toString()
+            .substring(trumpType.toString().indexOf('.') + 1);
+      } else if (counterClub > counterSpade && counterClub > counterDiamond) {
+        trumpType = CardType.CLUB;
+        type = trumpType
+            .toString()
+            .substring(trumpType.toString().indexOf('.') + 1);
+      } else if (counterSpade > counterDiamond) {
+        trumpType = CardType.SPADE;
+        type = trumpType
+            .toString()
+            .substring(trumpType.toString().indexOf('.') + 1);
+      } else if (counterDiamond != 0) {
+        trumpType = CardType.DIAMOND;
+        type = trumpType
+            .toString()
+            .substring(trumpType.toString().indexOf('.') + 1);
+      } else if (counterWiz != 0 || counterJes != 0) {
+        trumpType = CardType.values[Random().nextInt(4)];
+        type = trumpType
+            .toString()
+            .substring(trumpType.toString().indexOf('.') + 1);
+      }
     }
-    if (counterHeart > counterClub &&
-        counterHeart > counterSpade &&
-        counterHeart > counterDiamond) {
-      trumpType = CardType.HEART;
-      type = trumpType
-          .toString()
-          .substring(trumpType.toString().indexOf('.') + 1);
-    } else if (counterClub > counterSpade && counterClub > counterDiamond) {
-      trumpType = CardType.CLUB;
-      type = trumpType
-          .toString()
-          .substring(trumpType.toString().indexOf('.') + 1);
-    } else if (counterSpade > counterDiamond) {
-      trumpType = CardType.SPADE;
-      type = trumpType
-          .toString()
-          .substring(trumpType.toString().indexOf('.') + 1);
-    } else if (counterDiamond != 0) {
-      trumpType = CardType.DIAMOND;
-      type = trumpType
-          .toString()
-          .substring(trumpType.toString().indexOf('.') + 1);
-    } else if (counterWiz != 0 || counterJes != 0) {
-      trumpType = CardType.values[Random().nextInt(4)];
-      type = trumpType
-          .toString()
-          .substring(trumpType.toString().indexOf('.') + 1);
-    }
-      print('$name picked $type');
+    print('$name picked $type');
     return trumpType;
   }
 
@@ -80,24 +82,37 @@ class Ki extends Player {
    */
   @override
   GameCard playCard(int pick,
-      {CardType trump,
-      GameCard foe,
-      int roundNumber,
-      int playerNumber,
-      List<GameCard> alreadyPlayedCards,
-      List<GameCard> playedCards,
-      GameCard highestCard}) {
-  return _playCardAI(foe, trump, highestCard);
+      {CardType? trump,
+      GameCard? foe,
+      int? roundNumber,
+      int? playerNumber,
+      List<GameCard>? alreadyPlayedCards,
+      List<GameCard>? playedCards,
+      GameCard? highestCard}) {
+    if (trump == null) {
+      GameCard temp = _findBestCard(trump);
+      // The next line only needed for the console game.
+//      handCards.remove(temp);
+      return temp;
+    } else if (foe == null) {
+      GameCard temp = findBestCardWithoutFoe(
+          trump, roundNumber, playerNumber, alreadyPlayedCards);
+      // The next line only needed for the console game.
+//      handCards.remove(temp);
+      return temp;
+    } else {
+      return _playCardAI(foe, trump, highestCard);
+    }
   }
 
   /*
   This method returns the best or worst card. If the player wants to win a trick
   then the best and if he does not want to win then the worst.
    */
-  GameCard _playCardAI(GameCard foe, CardType trump, GameCard highestCard) {
+  GameCard _playCardAI(GameCard foe, CardType trump, GameCard? highestCard) {
     GameCard bestCard = _findBestCard(trump);
     GameCard worstCard = _findWorstCard(trump);
-    if (bestCard == bestCard.compare(highestCard, trump) &&
+    if (bestCard == bestCard.compare(highestCard ?? foe, trump) &&
         tricks < bet &&
         foe.cardType != CardType.WIZARD) {
       GameCard temp = bestCard;
@@ -115,12 +130,12 @@ class Ki extends Player {
    */
   @override
   void putBet(int round, int betsNumber,
-      {CardType trump,
-      String testValue,
-      List<GameCard> alreadyPlayedCards,
-      List<GameCard> playedCards,
-      int playerNumber,
-      bool firstPlayer}) {
+      {CardType? trump,
+      String? testValue,
+      List<GameCard>? alreadyPlayedCards,
+      List<GameCard>? playedCards,
+      int? playerNumber,
+      bool? firstPlayer}) {
     int check = 0;
     this.bet = 0;
     for (int i = 0; i < handCards.length; i++) {
@@ -174,8 +189,8 @@ class Ki extends Player {
   This method returns the best card of the possible playable handcards
   when there is no card played yet.
    */
-  GameCard findBestCardWithoutFoe(CardType trump, int roundNumber,
-      int playerNumber, List<GameCard> alreadyPlayedCards) {
+  GameCard findBestCardWithoutFoe(CardType? trump, int? roundNumber,
+      int? playerNumber, List<GameCard>? alreadyPlayedCards) {
     GameCard temp = playableHandCards[0];
     for (int i = 1; i < playableHandCards.length; i++) {
       if (temp.cardType != trump && playableHandCards[i].cardType == trump ||
@@ -188,7 +203,7 @@ class Ki extends Player {
   This method is not used yet.
    */
   @override
-  Future<GameCard> playCardFuture() {
+  Future<GameCard?> playCardFuture() async {
     // TODO: implement playCardFuture
     return null;
   }

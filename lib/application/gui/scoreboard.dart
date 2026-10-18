@@ -8,15 +8,15 @@ in the game.
 class Scoreboard extends StatefulWidget {
   Scoreboard(this.wizard);
 
-  Wizard wizard;
+  final Wizard wizard;
 
   @override
   _ScoreboardState createState() => _ScoreboardState();
 }
 
 class _ScoreboardState extends State<Scoreboard> {
-  int betActual;
-  int points;
+  int? betActual;
+  int? points;
 
   @override
   Widget build(BuildContext context) {

@@ -4,9 +4,9 @@ import 'package:wizard/logic/cardType.dart';
 
 class GameCard {
   CardType cardType;
-  CardType passiveType;
+  CardType? passiveType;
   int value;
-  String card;
+  late String card;
   bool allowedToPlay = false;
   // clubs (♣), diamonds (♦), hearts (♥) and spades (♠)
 
@@ -36,7 +36,7 @@ class GameCard {
       this.card += value.toString();
     }
   }
-  GameCard compare(GameCard foe, CardType trump) {
+  GameCard compare(GameCard foe, CardType? trump) {
     if (foe.value == 14)
       return foe;
     else if (this.value == 14)
@@ -55,8 +55,12 @@ class GameCard {
   String toString() {
     /*this will return a string that is equal to the images, wizards will return
     i.e. 14spades, jesters will return i.e. 0hearts*/
-    return ('$value' + CardTypeHelper.getValue(passiveType) + 's')
-        .toLowerCase();
+    final passiveType = this.passiveType;
+    if (passiveType == null) {
+      return ('$value' + CardTypeHelper.getValue(cardType) + 's').toLowerCase();
+    } else
+      return ('$value' + CardTypeHelper.getValue(passiveType) + 's')
+          .toLowerCase();
   }
 
   Widget playerCardsWidget() {

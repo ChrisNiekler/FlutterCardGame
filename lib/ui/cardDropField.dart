@@ -25,16 +25,18 @@ class _CardDropField extends State<CardDropField> {
             width: 50.0,
             color: Colors.white70,
             alignment: Alignment.center,
-            child: Container(
+            child: cardID == null
+                ? Container()
+                : Container(
                     height: 70.0,
                     width: 50.0,
                     child: Image.asset("images/cards/$cardID.png"),
                   ));
       },
-      onWillAcceptWithDetails: (data) {
+      onWillAccept: (data) {
         return true;
       },
-      onAcceptWithDetails: (data) {
+      onAccept: (data) {
         cardID = data;
         setState(() {
           widget.player.removePlayedCard(cardID);

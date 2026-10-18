@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:wizard/application/gui/cardsOnTable.dart';
 import 'package:wizard/logic/gamecard.dart' as logic;
 import 'package:wizard/logic/wizard.dart';
@@ -9,8 +10,8 @@ This class shows a dialog, in which the humanplayer can set his/her bet(s).
 class PutBetDialog extends StatelessWidget {
   PutBetDialog(this.trumpCard, this.wizard);
 
-  logic.GameCard trumpCard;
-  Wizard wizard;
+  final logic.GameCard? trumpCard;
+  final Wizard wizard;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +66,7 @@ class PutBetDialog extends StatelessWidget {
     List<Widget> listWidget = [];
     for (int i = 0; i <= 20; i++) {
       listWidget.add(new Container(
-          child: RaisedButton(
+          child: ElevatedButton(
         child: Text('$i'),
         onPressed: () {
           wizard.putInTheRightBetInList(0, i);

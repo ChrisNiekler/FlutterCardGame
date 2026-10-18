@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:wizard/logic/gamecard.dart' as logic;
 
@@ -9,7 +10,7 @@ import 'package:wizard/logic/gamecard.dart' as logic;
     optional parameter trumpCard: true
 
  */
-Widget cardOnTable(logic.GameCard playerField, {bool trumpCard}) {
+Widget cardOnTable(logic.GameCard? playerField, {bool trumpCard = false}) {
   if (trumpCard == true) {
     return Expanded(
       child: Container(

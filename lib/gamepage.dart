@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:wizard/0auth/services/database.dart';
 import 'package:wizard/application/gui/enemyCardsWidgets.dart';
 import 'package:wizard/application/gui/cardsOnTable.dart';
@@ -20,7 +21,11 @@ const six = 5;
   This is the GamePage, the screen where the game will take place.
  */
 class GamePage extends StatefulWidget {
-  GamePage({this.amountPlayers, this.username, this.difficulty, this.userId});
+  GamePage(
+      {required this.amountPlayers,
+      required this.username,
+      this.difficulty = 0,
+      this.userId});
 
   final int amountPlayers;
   final String username;
@@ -37,14 +42,14 @@ class _GamePageState extends State<GamePage> {
   final String username;
   final userId;
 
-  Wizard wizard;
-  GameCard trumpCard;
+  late Wizard wizard;
+  GameCard? trumpCard;
   bool newRound = false;
   bool userPlayedCard = false;
-  int size;
-  int degreeOfDifficulty;
+  late int size;
+  late int degreeOfDifficulty;
 
-  List<GameCard> _emptyTable;
+  late List<GameCard?> _emptyTable;
 
   @override
   void initState() {
@@ -53,7 +58,7 @@ class _GamePageState extends State<GamePage> {
     degreeOfDifficulty = widget.difficulty;
     wizard = Wizard(playerAmount: size, difficulty: degreeOfDifficulty);
     trumpCard = wizard.takeTrumpCard();
-    _emptyTable = new List(size);
+    _emptyTable = List<GameCard?>.filled(size, null);
     print('We have $size players');
     print('The difficulty is $degreeOfDifficulty');
     wizard.cardDistribution();
@@ -82,7 +87,7 @@ class _GamePageState extends State<GamePage> {
             backgroundColor: Colors.green.shade700,
             elevation: 0.0,
             actions: <Widget>[
-              FlatButton(
+              TextButton(
                 child: Text("Scoreboard"),
                 onPressed: () {
                   showDialog(
@@ -252,8 +257,8 @@ class _GamePageState extends State<GamePage> {
    */
   Widget userCard(GameCard tCard) {
     return Expanded(
-      child: FlatButton(
-        padding: EdgeInsets.all(0.0),
+      child: TextButton(
+        style: TextButton.styleFrom(padding: EdgeInsets.all(0.0)),
         onPressed: () {
           print(tCard.toString());
           setState(() {
@@ -261,7 +266,7 @@ class _GamePageState extends State<GamePage> {
             wizard.userPlayCard(chosenCard: tCard);
             wizard.playersPlay();
             // returns card from backend
-            wizard.tableCards = new List(size);
+            wizard.tableCards = List<GameCard?>.filled(size, null);
             wizard.tableCards = wizard.playedCards;
             //TODO this has to be somewhere else
             _buildUserCards();
@@ -287,8 +292,8 @@ class _GamePageState extends State<GamePage> {
   Widget _nextRoundHelperWidget() {
     print('i am _nextRoundHelperWidget');
     return wizard.roundNumber == wizard.lastRound
-        ? FlatButton(
-            padding: EdgeInsets.all(8.0),
+        ? TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.all(8.0)),
             child: Text('End of Game! Review Scoreboard'),
             onPressed: () {
               print("this is the end");
@@ -299,15 +304,15 @@ class _GamePageState extends State<GamePage> {
               _endOfGameShowDialog();
             },
           )
-        : FlatButton(
-            padding: EdgeInsets.all(8.0),
+        : TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.all(8.0)),
             child: Text('Start next Round!'),
             onPressed: () {
               print("Next round will be initialized");
               newRound = true;
               wizard.nextRound();
               setState(() {
-                wizard.tableCards = new List(size);
+                wizard.tableCards = List<GameCard?>.filled(size, null);
                 trumpCard = wizard.takeTrumpCard();
               });
               _putBetHelper();

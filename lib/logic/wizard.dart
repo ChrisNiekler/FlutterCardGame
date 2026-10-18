@@ -16,46 +16,46 @@ const List<int> numberRounds = [0, 0, 0, 20, 15, 12, 10];
 class Wizard {
   // VARIABLES
   // cards
-  GameCard trumpCard;
+  GameCard? trumpCard;
   Deck _deck = Deck();
-  CardType trumpType;
-  CardType toServe;
+  CardType? trumpType;
+  CardType? toServe;
   List<GameCard> playedCards = [];
   List<GameCard> alreadyPlayedCards = [];
-  GameCard usersChoosenCard;
-  GameCard aiTookThisCard;
-  int indexOfTakenCard;
-  GameCard foe;
-  GameCard highestCard;
+  GameCard? usersChoosenCard;
+  GameCard? aiTookThisCard;
+  int? indexOfTakenCard;
+  GameCard? foe;
+  GameCard? highestCard;
 
   // players
-  int trickStarter;
-  int roundStarter;
-  int lastPlayer;
-  int currentPlayer;
-  bool firstPlayer;
+  late int trickStarter;
+  late int roundStarter;
+  late int lastPlayer;
+  late int currentPlayer;
+  bool? firstPlayer;
   bool trickNotOver = true;
 
   // round information
-  List<Player> players;
-  List<GameCard> tableCards;
-  int playersBet;
+  late List<Player> players;
+  late List<GameCard?> tableCards;
+  int? playersBet;
   bool wizardIsPlayed = false;
   int roundNumber = 1;
-  int lastRound;
+  late int lastRound;
   final int playerAmount;
   bool roundEnd = false;
   int betsNumber = 0;
   int difficulty;
 
   // CONSTRUCTOR
-  Wizard({this.playerAmount, this.difficulty}) {
+  Wizard({required this.playerAmount, required this.difficulty}) {
     players = createPlayers(playerAmount, difficulty);
     lastRound = numberRounds[playerAmount];
     lastPlayer = playerAmount - 1;
 //    roundStarter = _whoStarts(playerAmount);
     roundStarter = 0;
-    tableCards = new List(this.playerAmount);
+    tableCards = List<GameCard?>.filled(this.playerAmount, null);
     trickStarter = roundStarter;
 //    currentPlayer = roundStarter;
     currentPlayer = trickStarter;
@@ -64,10 +64,11 @@ class Wizard {
   /*
   Returns the TrumpCard
    */
-  GameCard takeTrumpCard() {
+  GameCard? takeTrumpCard() {
     if (_deck.isNotEmpty()) {
-      trumpCard = _deck.takeCard();
-      trumpType = trumpCard.cardType;
+      GameCard card = _deck.takeCard();
+      trumpCard = card;
+      trumpType = card.cardType;
     }
     return trumpCard;
   }
@@ -85,7 +86,7 @@ class Wizard {
   }
 
   // the user plays a card
-  bool userPlayCard({@required GameCard chosenCard}) {
+  bool userPlayCard({required GameCard chosenCard}) {
     playedCards.add(chosenCard);
     afterFirstPlayer();
     currentPlayer++;
@@ -99,7 +100,7 @@ class Wizard {
   }
 
   // todo needs to be changed once the first player is not 0
-  GameCard getPlayerCard({@required int playerID}) {
+  GameCard getPlayerCard({required int playerID}) {
     return playedCards[playerID];
   }
 
@@ -107,7 +108,7 @@ class Wizard {
   TODO add some description
    */
   playersPlay() {
-    Player trickWinner;
+    late Player trickWinner;
     Player gamer;
     int i;
     do {
@@ -162,7 +163,7 @@ class Wizard {
 
       // check if the card is higher then what is played yet
       if (playedCards.length > 1) {
-        highestCard = playedCards.last.compare(highestCard, trumpType);
+        highestCard = playedCards.last.compare(highestCard!, trumpType);
         if (highestCard == playedCards.last) {
           trickWinner = gamer;
           print('${gamer.name} is leading now');
@@ -265,14 +266,16 @@ class Wizard {
     for (int i = 0; i < amountOfHandcards; i++) {
       if (helperCard == handCards.elementAt(i)) return i;
     }
+    return -1;
   }
 
   /*
   TODO add some description
    */
   void _playTheCardAiHelper(int i) {
-    indexOfTakenCard = _findIndexHelper(aiTookThisCard, players[i].handCards);
-    playedCards.add(players[i].handCards.removeAt(indexOfTakenCard));
+    int index = _findIndexHelper(aiTookThisCard!, players[i].handCards);
+    indexOfTakenCard = index;
+    playedCards.add(players[i].handCards.removeAt(index));
   }
 
   /*

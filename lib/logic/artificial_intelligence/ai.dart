@@ -23,7 +23,7 @@ class Ai extends Player {
   This function is done by the method findCard().
    */
   @override
-  CardType pickTrumpCard({String testValue}) {
+  CardType pickTrumpCard({String? testValue}) {
     CardType trumpType;
     String type;
 
@@ -58,14 +58,24 @@ class Ai extends Player {
    */
   @override
   logic.GameCard playCard(int pick,
-      {CardType trump,
-      logic.GameCard foe,
-      int roundNumber,
-      int playerNumber,
-      List<logic.GameCard> alreadyPlayedCards,
-      List<logic.GameCard> playedCards,
-      logic.GameCard highestCard}) {
-  return playCardAI(foe, trump);
+      {CardType? trump,
+      logic.GameCard? foe,
+      int? roundNumber,
+      int? playerNumber,
+      List<logic.GameCard>? alreadyPlayedCards,
+      List<logic.GameCard>? playedCards,
+      logic.GameCard? highestCard}) {
+    if (trump == null) {
+      logic.GameCard temp = findCard();
+//      handCards.remove(temp);
+      return temp;
+    } else if (foe == null) {
+      pick = Random().nextInt(playableHandCards.length);
+      return handCards[pick];
+//      return handCards.removeAt(pick);
+    } else {
+      return playCardAI(foe, trump);
+    }
   }
 
   /*
@@ -73,12 +83,12 @@ class Ai extends Player {
    */
   @override
   void putBet(int round, int betsNumber,
-      {CardType trump,
-      String testValue,
-      List<logic.GameCard> alreadyPlayedCards,
-      List<logic.GameCard> playedCards,
-      int playerNumber,
-      bool firstPlayer}) {
+      {CardType? trump,
+      String? testValue,
+      List<logic.GameCard>? alreadyPlayedCards,
+      List<logic.GameCard>? playedCards,
+      int? playerNumber,
+      bool? firstPlayer}) {
     this.bet = Random().nextInt(handCards.length);
     print('$name bet he/she wins $bet tricks!');
   }
@@ -87,7 +97,7 @@ class Ai extends Player {
   This method is not used right now.
    */
   @override
-  Future<logic.GameCard> playCardFuture() {
+  Future<logic.GameCard?> playCardFuture() async {
     // TODO: implement playCardFuture
     return null;
   }

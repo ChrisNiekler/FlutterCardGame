@@ -17,7 +17,11 @@ resume a game or look up his score from the database.
  */
 class HomePage extends StatefulWidget {
   HomePage(
-      {Key key, this.auth, this.userId, this.username, this.logoutCallback})
+      {Key? key,
+      required this.auth,
+      required this.userId,
+      required this.username,
+      required this.logoutCallback})
       : super(key: key);
 
   final BaseAuth auth;
@@ -65,7 +69,7 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Colors.transparent,
         elevation: 0.0,
         actions: <Widget>[
-          new FlatButton(
+          new TextButton(
               child: new Text('Logout',
                   style: new TextStyle(fontSize: 17.0, color: Colors.grey)),
               onPressed: signOut)
@@ -256,7 +260,7 @@ class _HomePageState extends State<HomePage> {
               pressedColor: Colors.grey,
             ),
 
-            new RaisedButton(
+            new ElevatedButton(
               child: new Text(
                 "3 Players",
                 style: TextStyle(color: Colors.black26),
@@ -273,7 +277,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            new RaisedButton(
+            new ElevatedButton(
               child: new Text(
                 "4 Players",
                 style: TextStyle(color: Colors.black26),
@@ -290,7 +294,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            new RaisedButton(
+            new ElevatedButton(
               child: new Text(
                 "5 Players",
                 style: TextStyle(color: Colors.black26),
@@ -307,7 +311,7 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             ),
-            new RaisedButton(
+            new ElevatedButton(
               child: new Text(
                 "6 Players",
                 style: TextStyle(color: Colors.black26),
@@ -326,7 +330,7 @@ class _HomePageState extends State<HomePage> {
               },
             ),
 
-            new RaisedButton(
+            new ElevatedButton(
               child: new Text(
                 "Close",
                 style: TextStyle(color: Colors.black26),

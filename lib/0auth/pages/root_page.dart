@@ -11,7 +11,7 @@ enum AuthStatus {
 }
 
 class RootPage extends StatefulWidget {
-  RootPage({this.auth});
+  RootPage({required this.auth});
 
   final BaseAuth auth;
 
@@ -45,9 +45,10 @@ class _RootPageState extends State<RootPage> {
 
   void loginCallback() {
     widget.auth.getCurrentUser().then((user) {
+      if (user == null) return;
       setState(() {
         _userId = user.uid.toString();
-        String username = getUsername(user.email);
+        String username = getUsername(user.email!);
         _username = username;
       });
     });

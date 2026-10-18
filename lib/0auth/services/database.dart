@@ -3,32 +3,34 @@ import 'package:wizard/0auth/models/score.dart';
 
 class DatabaseService {
 
-  final String uid;
+  final String? uid;
 
   // Collection reference
-  final CollectionReference scoreCollection = Firestore.instance.collection('score');
+  final CollectionReference<Map<String, dynamic>> scoreCollection =
+      FirebaseFirestore.instance.collection('score');
 
   DatabaseService({this.uid});
 
 
   Future updateScoreData(String username, int score_number) async {
-    return await scoreCollection.document(uid).setData({
+    return await scoreCollection.doc(uid).set({
       'username': username,
       'score_number': score_number
     });
   }
 
   Future updateScoreDataAfterGame(int score_number) async {
-    return await scoreCollection.document(uid).updateData({
+    return await scoreCollection.doc(uid).update({
       'score_number': score_number
     });
   }
 
-  List<Score> scoreListFromFirestore(QuerySnapshot snapshot) {
-    return snapshot.documents.map((doc) {
+  List<Score> scoreListFromFirestore(
+      QuerySnapshot<Map<String, dynamic>> snapshot) {
+    return snapshot.docs.map((doc) {
       return Score(
-        username: doc.data['username'] ?? '',
-        score_number: doc.data['score_number'] ?? 0
+        username: doc.data()['username'] ?? '',
+        score_number: doc.data()['score_number'] ?? 0
       );
     }).toList();
   }

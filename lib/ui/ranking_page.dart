@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wizard/0auth/models/score.dart';
@@ -31,10 +32,10 @@ class _ScoreListState extends State<ScoreList> {
 class ScoreTile extends StatelessWidget {
   final Score scoreItem;
 
-  ScoreTile({this.scoreItem});
+  ScoreTile({required this.scoreItem});
 
   @override
-  Widget build(BuildContext) {
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(8.0),
       decoration: new BoxDecoration(
