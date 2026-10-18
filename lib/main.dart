@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wizard/application/gui/theme.dart';
 import 'package:wizard/homepage.dart';
 
 void main() => runApp(MyApp());
@@ -8,11 +9,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return new MaterialApp(
+        title: 'Wizard',
         debugShowCheckedModeBanner: false,
-        theme: new ThemeData(
-          useMaterial3: false,
-          primarySwatch: Colors.lightGreen,
-        ),
+        theme: wizardTheme(),
         home: new HomePage());
   }
 }
