@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:wizard/0auth/services/database.dart';
 import 'package:wizard/application/gui/enemyCardsWidgets.dart';
 import 'package:wizard/application/gui/cardsOnTable.dart';
 import 'package:wizard/logic/gamecard.dart';
@@ -21,27 +20,16 @@ const six = 5;
   This is the GamePage, the screen where the game will take place.
  */
 class GamePage extends StatefulWidget {
-  GamePage(
-      {required this.amountPlayers,
-      required this.username,
-      this.difficulty = 0,
-      this.userId});
+  GamePage({required this.amountPlayers, this.difficulty = 0});
 
   final int amountPlayers;
-  final String username;
   final int difficulty;
-  final userId;
 
   @override
-  _GamePageState createState() => _GamePageState(userId, username);
+  _GamePageState createState() => _GamePageState();
 }
 
 class _GamePageState extends State<GamePage> {
-  _GamePageState(this.userId, this.username);
-
-  final String username;
-  final userId;
-
   late Wizard wizard;
   GameCard? trumpCard;
   bool newRound = false;
@@ -286,8 +274,7 @@ class _GamePageState extends State<GamePage> {
 
   /*
   This widget shows either a button which will start a next round or a button
-  for the end of the game to fill the score of the human player in the
-  database.
+  for the end of the game to review the scoreboard.
    */
   Widget _nextRoundHelperWidget() {
     print('i am _nextRoundHelperWidget');
@@ -297,9 +284,9 @@ class _GamePageState extends State<GamePage> {
             child: Text('End of Game! Review Scoreboard'),
             onPressed: () {
               print("this is the end");
+              // moving past the last round makes the scoreboard show its points
               if (wizard.roundNumber == wizard.lastRound) {
                 wizard.roundNumber++;
-                _saveScoreInDatabase();
               }
               _endOfGameShowDialog();
             },
@@ -402,53 +389,5 @@ class _GamePageState extends State<GamePage> {
         return Scoreboard(wizard);
       },
     );
-  }
-
-  /*
-  This method fills the score in the database at the end of the round. 
-   */
-  _saveScoreInDatabase() async {
-    int userPoints = _giveRankingPoints();
-    await DatabaseService(uid: userId).updateScoreDataAfterGame(userPoints);
-  }
-
-/*
-  This method is giving the humanPlayer points in the ranking table
-  if she/he has won.
-  winner: 100 points
-  second: 50 points
-  third: 20 points
-  else: 5 points
-   */
-  _giveRankingPoints() {
-    List<int> pointsOfTheLastRound = [];
-    int helper;
-    int humanPoints = wizard.getPointsFromList(0, wizard.lastRound);
-
-    for (int i = 0; i < wizard.playerAmount; i++) {
-      pointsOfTheLastRound.add(wizard.getPointsFromList(i, wizard.lastRound));
-    }
-
-    for (int x = pointsOfTheLastRound.length; x > 1; --x) {
-      for (int y = 0; y < x - 1; ++y) {
-        if (pointsOfTheLastRound.elementAt(y) <
-            pointsOfTheLastRound.elementAt(y + 1)) {
-          helper = pointsOfTheLastRound.elementAt(y);
-          pointsOfTheLastRound.insert(y, pointsOfTheLastRound.elementAt(y + 1));
-          pointsOfTheLastRound.insert(y + 1, helper);
-        }
-      }
-    }
-
-    if (humanPoints == pointsOfTheLastRound.elementAt(0))
-      humanPoints += 100;
-    else if (humanPoints == pointsOfTheLastRound.elementAt(1))
-      humanPoints += 50;
-    else if (humanPoints == pointsOfTheLastRound.elementAt(2))
-      humanPoints += 20;
-    else
-      humanPoints += 5;
-
-    return humanPoints;
   }
 }

@@ -1,9 +1,7 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:wizard/0auth/services/authentication.dart';
 import 'package:wizard/gamepage.dart';
-import 'package:wizard/ui/ranking_page.dart';
 
 final Map<int, Widget> difficulties = const <int, Widget>{
   0: Text('easy'),
@@ -16,30 +14,13 @@ This class is for the homepage of the game, in which the user can start or
 resume a game or look up his score from the database.
  */
 class HomePage extends StatefulWidget {
-  HomePage(
-      {Key? key,
-      required this.auth,
-      required this.userId,
-      required this.username,
-      required this.logoutCallback})
-      : super(key: key);
-
-  final BaseAuth auth;
-  final VoidCallback logoutCallback;
-  final String userId;
-  final String username;
+  HomePage({Key? key}) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() =>
-      new _HomePageState(this.username, this.userId);
+  State<StatefulWidget> createState() => new _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  _HomePageState(this.username, this.userId);
-
-  final String username;
-  final String userId;
-
   int difficulty = 0;
 
   //need to pass it to backendInit.dart
@@ -48,33 +29,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   /*
-  This is the method to sign out.
-   */
-  signOut() async {
-    try {
-      await widget.auth.signOut();
-      widget.logoutCallback();
-    } catch (e) {
-      print(e);
-    }
-  }
-
-  /*
   This widget is the homepage on which everything is shown.
    */
   @override
   Widget build(BuildContext context) {
     return new Scaffold(
-      appBar: new AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0.0,
-        actions: <Widget>[
-          new TextButton(
-              child: new Text('Logout',
-                  style: new TextStyle(fontSize: 17.0, color: Colors.grey)),
-              onPressed: signOut)
-        ],
-      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -152,63 +111,6 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.only(
                         left: 20.0, right: 20.0, top: 10.0),
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => GamePage(
-                                    amountPlayers: 6, username: username)));
-                      },
-                      child: new Container(
-                          alignment: Alignment.center,
-                          height: 60.0,
-                          decoration: new BoxDecoration(
-                              color: Colors.blueGrey,
-                              borderRadius: new BorderRadius.circular(9.0)),
-                          child: new Text("Continue",
-                              style: new TextStyle(
-                                  fontSize: 20.0, color: Colors.white))),
-                    ),
-                  ),
-                )
-              ],
-            ),
-            new Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                        left: 20.0, right: 20.0, top: 10.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => ScoreList()));
-                      },
-                      child: new Container(
-                          alignment: Alignment.center,
-                          height: 60.0,
-                          decoration: new BoxDecoration(
-                              color: Colors.blueGrey,
-                              borderRadius: new BorderRadius.circular(9.0)),
-                          child: new Text("Ranking",
-                              style: new TextStyle(
-                                  fontSize: 20.0, color: Colors.white))),
-                    ),
-                  ),
-                )
-              ],
-            ),
-            new Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                        left: 20.0, right: 20.0, top: 10.0),
-                    child: GestureDetector(
                       onTap: () => exit(0),
                       child: new Container(
                           alignment: Alignment.center,
@@ -271,8 +173,6 @@ class _HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => GamePage(
                           amountPlayers: 3,
-                          username: username,
-                          userId: userId,
                           difficulty: difficulty)),
                 );
               },
@@ -288,8 +188,6 @@ class _HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => GamePage(
                           amountPlayers: 4,
-                          username: username,
-                          userId: userId,
                           difficulty: difficulty)),
                 );
               },
@@ -305,8 +203,6 @@ class _HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => GamePage(
                           amountPlayers: 5,
-                          username: username,
-                          userId: userId,
                           difficulty: difficulty)),
                 );
               },
@@ -323,8 +219,6 @@ class _HomePageState extends State<HomePage> {
                   MaterialPageRoute(
                       builder: (context) => GamePage(
                           amountPlayers: 6,
-                          username: username,
-                          userId: userId,
                           difficulty: difficulty)),
                 );
               },
